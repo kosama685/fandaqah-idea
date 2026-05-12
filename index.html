@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fandaqah — Saudi Tourism Hackathon Ideas</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: #050505; color: #fff; overflow: hidden; height: 100vh; }
+  h1, h2, h3, h4, .font-display { font-family: 'Oswald', sans-serif; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0A0A0A; }
+  ::-webkit-scrollbar-thumb { background: #2563EB; border-radius: 3px; }
+
+  .slide { 
+    position: absolute; inset: 0; 
+    opacity: 0; transform: translateX(80px); 
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); 
+    pointer-events: none;
+    overflow-y: auto;
+  }
+  .slide.active { opacity: 1; transform: translateX(0); pointer-events: all; }
+  .slide.exit-left { opacity: 0; transform: translateX(-80px); }
+
+  .progress-bar { transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+
+  @keyframes fadeInUp { 0% { opacity:0; transform:translateY(30px); } 100% { opacity:1; transform:translateY(0); } }
+  @keyframes blurIn { 0% { opacity:0; filter:blur(15px); transform:scale(0.95); } 100% { opacity:1; filter:blur(0); transform:scale(1); } }
+  @keyframes pulse-glow { 0%,100% { box-shadow: 0 0 20px rgba(59,130,246,0.3); } 50% { box-shadow: 0 0 40px rgba(59,130,246,0.6); } }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+  .anim-up { animation: fadeInUp 0.7s ease-out both; }
+  .anim-blur { animation: blurIn 0.8s ease-out both; }
+  .delay-1 { animation-delay: 0.15s; }
+  .delay-2 { animation-delay: 0.3s; }
+  .delay-3 { animation-delay: 0.45s; }
+  .delay-4 { animation-delay: 0.6s; }
+  .delay-5 { animation-delay: 0.75s; }
+
+  .gradient-text {
+    background: linear-gradient(to right, #60A5FA, #818CF8, #C084FC);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .card-glow { position: relative; overflow: hidden; }
+  .card-glow::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.5s;
+  }
+  .card-glow:hover::before { opacity: 1; }
+
+  .tag { 
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05);
+    color: #94A3B8;
+  }
+  .tag-blue { border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.1); color: #60A5FA; }
+  .tag-purple { border-color: rgba(168,85,247,0.3); background: rgba(168,85,247,0.1); color: #C084FC; }
+  .tag-green { border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.1); color: #4ADE80; }
+  .tag-amber { border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.1); color: #FBBF24; }
+
+  .idea-card {
+    background: #0A0A0A; border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px; padding: 32px; transition: all 0.4s;
+    position: relative; overflow: hidden;
+  }
+  .idea-card:hover { border-color: rgba(59,130,246,0.3); transform: translateY(-4px); }
+
+  .icon-box {
+    width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(168,85,247,0.15));
+    border: 1px solid rgba(59,130,246,0.2);
+  }
+
+  .nav-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.2);
+    transition: all 0.3s; cursor: pointer;
+  }
+  .nav-dot.active { background: #3B82F6; box-shadow: 0 0 12px rgba(59,130,246,0.5); width: 28px; border-radius: 5px; }
+
+  .revenue-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 12px; font-size: 13px; font-weight: 500;
+    background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.2); color: #4ADE80;
+  }
+
+  .vision-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 12px; font-size: 13px; font-weight: 500;
+    background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.2); color: #C084FC;
+  }
+
+  .slide-inner { max-width: 1200px; margin: 0 auto; padding: 60px 32px; }
+
+  .noise {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .mini-card {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 20px; transition: all 0.3s;
+  }
+  .mini-card:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); }
+
+  @media (max-width: 768px) {
+    .slide-inner { padding: 40px 16px; }
+    .grid-2 { grid-template-columns: 1fr !important; }
+    .grid-3 { grid-template-columns: 1fr !important; }
+    .hero-title { font-size: 2.5rem !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="bg-grid"></div>
+
+<!-- TOP BAR -->
+<nav class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3 rounded-full border border-white/10 bg-black/70 backdrop-blur-xl" style="max-width:700px;">
+  <span class="font-display text-lg font-medium tracking-tight gradient-text">FANDAQAH</span>
+  <span class="text-white/30 text-sm">|</span>
+  <span class="text-white/50 text-xs font-medium uppercase tracking-wider">Hackathon Ideas</span>
+  <div class="flex-1"></div>
+  <span id="slideCounter" class="text-white/40 text-xs font-mono">01 / 08</span>
+</nav>
+
+<!-- PROGRESS BAR -->
+<div class="fixed top-0 left-0 right-0 z-50 h-1 bg-white/5">
+  <div id="progressBar" class="progress-bar h-full bg-gradient-to-r from-blue-500 to-purple-500" style="width:12.5%"></div>
+</div>
+
+<!-- SLIDES CONTAINER -->
+<div id="slidesContainer" class="relative w-full h-full">
+
+  <!-- ===================== SLIDE 0: TITLE ===================== -->
+  <div class="slide active" data-slide="0">
+    <div class="slide-inner flex flex-col items-center justify-center min-h-screen text-center">
+      <div class="anim-blur mb-6">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-white/5 text-xs font-medium uppercase tracking-widest text-white/60 mb-8">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-blue-400"></i>
+          Vision 2030 Aligned
+        </div>
+      </div>
+      <h1 class="hero-title font-display font-light tracking-tight leading-none anim-blur delay-1" style="font-size:4.5rem;">
+        <span class="gradient-text">6 Business Concepts</span><br>
+        <span class="text-white/90">for Saudi Tourism</span>
+      </h1>
+      <p class="mt-6 text-white/50 text-lg max-w-xl leading-relaxed anim-up delay-2">
+        Tailored for <strong class="text-white/80">fandaqah.com</strong>'s sharing economy model — activities in Saudi Arabia, built for scale.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 mt-10 anim-up delay-3">
+        <span class="tag tag-blue"><i data-lucide="users" class="w-3 h-3"></i> Sharing Economy</span>
+        <span class="tag tag-purple"><i data-lucide="landmark" class="w-3 h-3"></i> Vision 2030</span>
+        <span class="tag tag-green"><i data-lucide="map-pin" class="w-3 h-3"></i> Saudi Tourism</span>
+        <span class="tag tag-amber"><i data-lucide="brain" class="w-3 h-3"></i> AI-Powered</span>
+      </div>
+      <button onclick="goToSlide(1)" class="mt-14 anim-up delay-4 inline-flex items-center gap-2 px-8 py-4 rounded-full bg-blue-600 text-white font-medium text-sm hover:bg-blue-500 transition-all hover:scale-105 shadow-lg shadow-blue-600/30">
+        Explore the Ideas <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+      <div class="mt-8 flex items-center gap-2 text-white/30 text-xs anim-up delay-5">
+        <i data-lucide="keyboard" class="w-3.5 h-3.5"></i> Use arrow keys or click to navigate
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SLIDE 1: OVERVIEW ===================== -->
+  <div class="slide" data-slide="1">
+    <div class="slide-inner min-h-screen flex flex-col justify-center">
+      <div class="mb-10">
+        <span class="tag tag-blue mb-4">Overview</span>
+        <h2 class="font-display font-light text-4xl md:text-5xl tracking-tight mt-3">
+          The <span class="gradient-text">6 Ideas</span> at a Glance
+        </h2>
+        <p class="text-white/50 mt-3 max-w-lg">Each concept targets a unique gap in Saudi's tourism ecosystem — all built on Fandaqah's peer-to-peer marketplace DNA.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 grid-3">
+        <div class="idea-card cursor-pointer" onclick="goToSlide(2)">
+          <div class="flex items-start justify-between mb-4">
+            <div class="icon-box"><i data-lucide="repeat" class="w-6 h-6 text-blue-400"></i></div>
+            <span class="text-xs font-bold uppercase tracking-widest text-blue-400">Top Pick</span>
+          </div>
+          <h3 class="font-display text-lg font-medium tracking-tight">Local Experience Exchange</h3>
+          <p class="text-white/40 text-sm mt-2">P2P marketplace for Saudi locals to monetise skills as experience hosts</p>
+          <div class="flex gap-2 mt-4 flex-wrap">
+            <span class="tag tag-blue text-[10px]">Commission</span>
+            <span class="tag tag-purple text-[10px]">AI Match</span>
+          </div>
+        </div>
+        <div class="idea-card cursor-pointer" onclick="goToSlide(3)">
+          <div class="flex items-start justify-between mb-4">
+            <div class="icon-box"><i data-lucide="tent" class="w-6 h-6 text-green-400"></i></div>
+            <span class="text-xs font-bold uppercase tracking-widest text-white/30">02</span>
+          </div>
+          <h3 class="font-display text-lg font-medium tracking-tight">Gear & Caravan Sharing</h3>
+          <p class="text-white/40 text-sm mt-2">Rent outdoor adventure equipment from other Saudis, not companies</p>
+          <div class="flex gap-2 mt-4 flex-wrap">
+            <span class="tag tag-green text-[10px]">Rental</span>
+            <span class="tag tag-amber text-[10px]">Verified</span>
+          </div>
+        </div>
+        <div class="idea-card cursor-pointer" onclick="goToSlide(4)">
+          <div class="flex items-start justify-between mb-4">
+            <div class="icon-box"><i data-lucide="home" class="w-6 h-6 text-amber-400"></i></div>
+            <span class="text-xs font-bold uppercase tracking-widest text-white/30">03</span>
+          </div>
+          <h3 class="font-display text-lg font-medium tracking-tight">Farm & Village Stay</h3>
+          <p class="text-white/40 text-sm mt-2">Rural Saudi families open their farms and homes to city tourists</p>
+          <div class="flex gap-2 mt-4 flex-wrap">
+            <span class="tag tag-amber text-[10px]">Rural</span>
+            <span class="tag tag-green text-[10px]">Diversification</span>
+          </div>
+        </div>
+        <div class="idea-card cursor-pointer" onclick="goToSlide(5)">
+          <div class="flex items-start justify-between mb-4">
+            <div class="icon-box"><i data-lucide="settings" class="w-6 h-6 text-purple-400"></i></div>
+            <span class="text-xs font-bold uppercase tracking-widest text-white/30">04</span>
+          </div>
+          <h3 class="font-display text-lg font-medium tracking-tight">Smart Co-Host Platform</h3>
+          <p class="text-white/40 text-sm mt-2">Airbnb-style hosting tools built for Saudi compliance and culture</p>
+          <div class="flex gap-2 mt-4 flex-wrap">
+            <span class="tag tag-purple text-[10px]">SaaS</span>
+            <span class="tag tag-blue text-[10px]">Compliance</span>
+          </div>
+        </div>
+        <div class="idea-card cursor-pointer" onclick="goToSlide(6)">
+          <div class="flex items-start justify-between mb-4">
+            <div class="icon-box"><i data-lucide="coins" class="w-6 h-6 text-green-400"></i></div>
+            <span class="text-xs font-bold uppercase tracking-widest text-white/30">05</span>
+          </div>
+          <h3 class="font-display text-lg font-medium tracking-tight">Tourism Credit & Barter</h3>
+          <p class="text-white/40 text-sm mt-2">Earn credits by hosting, spend them on experiences anywhere in Saudi</p>
+          <div class="flex gap-2 mt-4 flex-wrap">
+            <span class="tag tag-green text-[10px]">Fintech</span>
+            <span class="tag tag-purple text-[10px]">Blockchain</span>
+          </div>
+        </div>
+        <div class="idea-card cursor-pointer" onclick="goToSlide(7)">
+          <div class="flex items-start justify-between mb-4">
+            <div class="icon-box"><i data-lucide="eye" class="w-6 h-6 text-blue-400"></i></div>
+            <span class="text-xs font-bold uppercase tracking-widest text-white/30">06</span>
+          </div>
+          <h3 class="font-display text-lg font-medium tracking-tight">AR-Guided Heritage Trails</h3>
+          <p class="text-white/40 text-sm mt-2">Community-built augmented reality tours of Saudi historical sites</p>
+          <div class="flex gap-2 mt-4 flex-wrap">
+            <span class="tag tag-blue text-[10px]">AR + AI</span>
+            <span class="tag tag-amber text-[10px]">Content</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SLIDE 2: IDEA 1 — LOCAL EXPERIENCE EXCHANGE ===================== -->
+  <div class="slide" data-slide="2">
+    <div class="slide-inner min-h-screen flex flex-col justify-center">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600/20 border border-blue-500/30 text-blue-400 text-xs font-bold uppercase tracking-widest">
+          <i data-lucide="star" class="w-3 h-3"></i> Top Recommendation
+        </span>
+        <span class="text-white/20 text-xs font-mono">01 / 06</span>
+      </div>
+      <h2 class="font-display font-light text-4xl md:text-5xl tracking-tight mt-2">
+        Local Experience <span class="gradient-text">Exchange</span>
+      </h2>
+      <p class="text-white/50 mt-3 max-w-2xl text-lg">A peer-to-peer marketplace where Saudi locals monetise their skills as experience hosts.</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10 grid-2">
+        <!-- Left Column: What It Is -->
+        <div class="space-y-5">
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-blue-400 mb-3 flex items-center gap-2">
+              <i data-lucide="lightbulb" class="w-4 h-4"></i> What It Is
+            </h4>
+            <p class="text-white/70 text-sm leading-relaxed">
+              Saudis list activities they can host — <strong class="text-white/90">desert cooking classes, falconry, date farm tours, traditional craft workshops, heritage site guided walks</strong>. Tourists browse and book. Fandaqah takes a commission on each booking.
+            </p>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-green-400 mb-3 flex items-center gap-2">
+              <i data-lucide="trophy" class="w-4 h-4"></i> Why It Wins
+            </h4>
+            <ul class="space-y-2 text-white/70 text-sm">
+              <li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-400 mt-0.5 shrink-0"></i> Directly serves Saudi Vision 2030's target of <strong class="text-white/90">150M tourists/year</strong></li>
+              <li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-400 mt-0.5 shrink-0"></i> Turns authentic local knowledge into <strong class="text-white/90">income for citizens</strong></li>
+              <li class="flex items-start gap-2"><i data-lucide="check-circle" class="w-4 h-4 text-green-400 mt-0.5 shrink-0"></i> Shareable & viral — guests <strong class="text-white/90">post experiences on social media</strong></li>
+            </ul>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-purple-400 mb-3 flex items-center gap-2">
+              <i data-lucide="cpu" class="w-4 h-4"></i> Tech Angle
+            </h4>
+            <ul class="space-y-2 text-white/70 text-sm">
+              <li class="flex items-start gap-2"><i data-lucide="brain" class="w-4 h-4 text-purple-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">AI matching</strong> — tourists to hosts by interest, language, and location</li>
+              <li class="flex items-start gap-2"><i data-lucide="trending-up" class="w-4 h-4 text-purple-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">Smart pricing engine</strong> — adjusts rates by season and demand</li>
+            </ul>
+          </div>
+        </div>
+        <!-- Right Column: Metadata -->
+        <div class="space-y-5">
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-white/40 mb-4">Key Details</h4>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Category</span>
+                <div class="flex gap-2">
+                  <span class="tag tag-blue text-[10px]">Experiences</span>
+                  <span class="tag tag-blue text-[10px]">Tour Guidance</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Revenue Model</span>
+                <span class="revenue-badge"><i data-lucide="percent" class="w-3.5 h-3.5"></i> Commission per booking</span>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Target User</span>
+                <span class="text-white/80 text-sm font-medium">Domestic & inbound tourists</span>
+              </div>
+              <div class="flex items-center justify-between py-2">
+                <span class="text-white/40 text-sm">Vision 2030 Link</span>
+                <span class="vision-badge"><i data-lucide="landmark" class="w-3.5 h-3.5"></i> Cultural tourism goal</span>
+              </div>
+            </div>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-white/40 mb-4">Example Experiences</h4>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="mini-card text-center">
+                <div class="text-2xl mb-2">🏜️</div>
+                <span class="text-white/70 text-xs">Desert Cooking</span>
+              </div>
+              <div class="mini-card text-center">
+                <div class="text-2xl mb-2">🦅</div>
+                <span class="text-white/70 text-xs">Falconry</span>
+              </div>
+              <div class="mini-card text-center">
+                <div class="text-2xl mb-2">🌴</div>
+                <span class="text-white/70 text-xs">Date Farm Tour</span>
+              </div>
+              <div class="mini-card text-center">
+                <div class="text-2xl mb-2">🎨</div>
+                <span class="text-white/70 text-xs">Craft Workshop</span>
+              </div>
+            </div>
+          </div>
+          <div class="idea-card" style="border-color: rgba(59,130,246,0.3); background: linear-gradient(135deg, rgba(59,130,246,0.05), rgba(168,85,247,0.05));">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-blue-600/20 flex items-center justify-center">
+                <i data-lucide="zap" class="w-5 h-5 text-blue-400"></i>
+              </div>
+              <div>
+                <p class="text-white/90 text-sm font-medium">Best fit for Fandaqah</p>
+                <p class="text-white/40 text-xs">Core marketplace model · Highest impact potential</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SLIDE 3: IDEA 2 — GEAR & CARAVAN ===================== -->
+  <div class="slide" data-slide="3">
+    <div class="slide-inner min-h-screen flex flex-col justify-center">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="tag tag-green"><i data-lucide="tent" class="w-3 h-3"></i> Activities & Adventure</span>
+        <span class="text-white/20 text-xs font-mono">02 / 06</span>
+      </div>
+      <h2 class="font-display font-light text-4xl md:text-5xl tracking-tight mt-2">
+        Peer-to-Peer Gear & <span class="gradient-text">Caravan Sharing</span>
+      </h2>
+      <p class="text-white/50 mt-3 max-w-2xl text-lg">Rent outdoor adventure equipment from other Saudis, not companies.</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10 grid-2">
+        <div class="space-y-5">
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-green-400 mb-3 flex items-center gap-2">
+              <i data-lucide="lightbulb" class="w-4 h-4"></i> What It Is
+            </h4>
+            <p class="text-white/70 text-sm leading-relaxed">
+              A sharing platform where Saudis who own <strong class="text-white/90">caravans, tents, kayaks, quad bikes</strong> and other adventure gear can rent them out to fellow Saudis or tourists. Fandaqah handles verification, insurance, and booking.
+            </p>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-amber-400 mb-3 flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4"></i> Unique Edge
+            </h4>
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-amber-500/20">
+              <p class="text-amber-300 font-medium text-sm">🚀 No equivalent exists in the Saudi market</p>
+              <p class="text-white/40 text-xs mt-1">First-mover advantage in P2P gear sharing for KSA</p>
+            </div>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-blue-400 mb-3 flex items-center gap-2">
+              <i data-lucide="package" class="w-4 h-4"></i> Gear Types
+            </h4>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="mini-card flex items-center gap-3"><span class="text-xl">🚐</span><span class="text-white/70 text-sm">Caravans</span></div>
+              <div class="mini-card flex items-center gap-3"><span class="text-xl">⛺</span><span class="text-white/70 text-sm">Tents</span></div>
+              <div class="mini-card flex items-center gap-3"><span class="text-xl">🛶</span><span class="text-white/70 text-sm">Kayaks</span></div>
+              <div class="mini-card flex items-center gap-3"><span class="text-xl">🏍️</span><span class="text-white/70 text-sm">Quads</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-5">
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-white/40 mb-4">Key Details</h4>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Category</span>
+                <div class="flex gap-2">
+                  <span class="tag tag-green text-[10px]">Adventure</span>
+                  <span class="tag tag-blue text-[10px]">Accommodation</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Revenue Model</span>
+                <span class="revenue-badge"><i data-lucide="percent" class="w-3.5 h-3.5"></i> Rental commission + insurance</span>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Key Tech</span>
+                <span class="tag tag-purple text-[10px]">Smart Verification</span>
+              </div>
+              <div class="flex items-center justify-between py-2">
+                <span class="text-white/40 text-sm">Model Type</span>
+                <span class="tag tag-green text-[10px]">Asset Sharing</span>
+              </div>
+            </div>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-purple-400 mb-3 flex items-center gap-2">
+              <i data-lucide="cpu" class="w-4 h-4"></i> Tech Angle
+            </h4>
+            <ul class="space-y-2 text-white/70 text-sm">
+              <li class="flex items-start gap-2"><i data-lucide="shield" class="w-4 h-4 text-purple-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">Smart verification</strong> — ID + gear condition checks via photo AI</li>
+              <li class="flex items-start gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-purple-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">Geofenced pickup/drop</strong> — safe exchange points</li>
+              <li class="flex items-start gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-purple-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">Integrated insurance</strong> — auto coverage during rental period</li>
+            </ul>
+          </div>
+          <div class="idea-card" style="border-color: rgba(34,197,94,0.3); background: linear-gradient(135deg, rgba(34,197,94,0.05), rgba(59,130,246,0.05));">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-green-600/20 flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-5 h-5 text-green-400"></i>
+              </div>
+              <div>
+                <p class="text-white/90 text-sm font-medium">Massive untapped demand</p>
+                <p class="text-white/40 text-xs">Saudis spend heavily on outdoor gear they use <2 weeks/year</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SLIDE 4: IDEA 3 — FARM & VILLAGE STAY ===================== -->
+  <div class="slide" data-slide="4">
+    <div class="slide-inner min-h-screen flex flex-col justify-center">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="tag tag-amber"><i data-lucide="home" class="w-3 h-3"></i> Agricultural & Rural</span>
+        <span class="text-white/20 text-xs font-mono">03 / 06</span>
+      </div>
+      <h2 class="font-display font-light text-4xl md:text-5xl tracking-tight mt-2">
+        Farm & Village <span class="gradient-text">Stay Network</span>
+      </h2>
+      <p class="text-white/50 mt-3 max-w-2xl text-lg">Rural Saudi families open their farms and homes to city tourists.</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10 grid-2">
+        <div class="space-y-5">
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-amber-400 mb-3 flex items-center gap-2">
+              <i data-lucide="lightbulb" class="w-4 h-4"></i> What It Is
+            </h4>
+            <p class="text-white/70 text-sm leading-relaxed">
+              A marketplace connecting rural Saudi families with city dwellers seeking <strong class="text-white/90">authentic farm stays, village experiences, and agro-tourism</strong>. Families list rooms, meals, and activities. Fandaqah provides digital marketing and booking tools they wouldn't otherwise have.
+            </p>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-green-400 mb-3 flex items-center gap-2">
+              <i data-lucide="heart" class="w-4 h-4"></i> Impact
+            </h4>
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-green-500/20">
+              <p class="text-green-300 font-medium text-sm">💰 Rural income diversification</p>
+              <p class="text-white/40 text-xs mt-1">Enables families in remote areas to earn from tourism without leaving their homes</p>
+            </div>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-purple-400 mb-3 flex items-center gap-2">
+              <i data-lucide="target" class="w-4 h-4"></i> Vision 2030 Alignment
+            </h4>
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-purple-500/20">
+              <p class="text-purple-300 font-medium text-sm">🏛️ Rural tourism strategy</p>
+              <p class="text-white/40 text-xs mt-1">Directly supports the National Tourism Strategy's focus on dispersing tourism beyond major cities</p>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-5">
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-white/40 mb-4">Key Details</h4>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Category</span>
+                <div class="flex gap-2">
+                  <span class="tag tag-amber text-[10px]">Rural</span>
+                  <span class="tag tag-blue text-[10px]">Lodges</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Revenue Model</span>
+                <span class="revenue-badge"><i data-lucide="credit-card" class="w-3.5 h-3.5"></i> Booking fee + subscription</span>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Key Tech</span>
+                <span class="tag tag-blue text-[10px]">Digital Marketing</span>
+              </div>
+              <div class="flex items-center justify-between py-2">
+                <span class="text-white/40 text-sm">Model Type</span>
+                <span class="tag tag-green text-[10px]">Sharing Economy</span>
+              </div>
+            </div>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-blue-400 mb-3 flex items-center gap-2">
+              <i data-lucide="cpu" class="w-4 h-4"></i> Tech Angle
+            </h4>
+            <ul class="space-y-2 text-white/70 text-sm">
+              <li class="flex items-start gap-2"><i data-lucide="megaphone" class="w-4 h-4 text-blue-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">Auto-marketing</strong> — AI generates listings, photos, and translations</li>
+              <li class="flex items-start gap-2"><i data-lucide="smartphone" class="w-4 h-4 text-blue-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">WhatsApp-first booking</strong> — meets rural hosts where they are</li>
+              <li class="flex items-start gap-2"><i data-lucide="globe" class="w-4 h-4 text-blue-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">Multi-language</strong> — auto-translates for international tourists</li>
+            </ul>
+          </div>
+          <div class="idea-card" style="border-color: rgba(245,158,11,0.3); background: linear-gradient(135deg, rgba(245,158,11,0.05), rgba(34,197,94,0.05));">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-amber-600/20 flex items-center justify-center">
+                <i data-lucide="sprout" class="w-5 h-5 text-amber-400"></i>
+              </div>
+              <div>
+                <p class="text-white/90 text-sm font-medium">Untapped supply side</p>
+                <p class="text-white/40 text-xs">1000s of Saudi farms with unused guest capacity</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SLIDE 5: IDEA 4 — SMART CO-HOST ===================== -->
+  <div class="slide" data-slide="5">
+    <div class="slide-inner min-h-screen flex flex-col justify-center">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="tag tag-purple"><i data-lucide="settings" class="w-3 h-3"></i> Shared Accommodation</span>
+        <span class="text-white/20 text-xs font-mono">04 / 06</span>
+      </div>
+      <h2 class="font-display font-light text-4xl md:text-5xl tracking-tight mt-2">
+        Smart Co-Host <span class="gradient-text">Platform</span>
+      </h2>
+      <p class="text-white/50 mt-3 max-w-2xl text-lg">Airbnb-style hosting tools built for Saudi compliance and culture.</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10 grid-2">
+        <div class="space-y-5">
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-purple-400 mb-3 flex items-center gap-2">
+              <i data-lucide="lightbulb" class="w-4 h-4"></i> What It Is
+            </h4>
+            <p class="text-white/70 text-sm leading-relaxed">
+              A SaaS + marketplace platform that gives Saudi hosts <strong class="text-white/90">professional-grade tools</strong> for managing their listings: automated pricing, guest communication, cleaning scheduling, and — critically — <strong class="text-white/90">Saudi tourism authority compliance</strong> built in.
+            </p>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-red-400 mb-3 flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i> Gap Filled
+            </h4>
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-red-500/20">
+              <p class="text-red-300 font-medium text-sm">❌ No Saudi-native hosting tool exists</p>
+              <p class="text-white/40 text-xs mt-1">Current hosts cobble together WhatsApp, Excel, and Google Calendar — nothing handles Saudi licensing, halal preferences, or gender-separated booking rules</p>
+            </div>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-blue-400 mb-3 flex items-center gap-2">
+              <i data-lucide="cpu" class="w-4 h-4"></i> Tech Angle
+            </h4>
+            <ul class="space-y-2 text-white/70 text-sm">
+              <li class="flex items-start gap-2"><i data-lucide="bot" class="w-4 h-4 text-blue-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">AI co-host</strong> — auto-responds to guests in Arabic & English</li>
+              <li class="flex items-start gap-2"><i data-lucide="file-check" class="w-4 h-4 text-blue-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">Auto-licensing</strong> — generates Tourism Authority applications</li>
+              <li class="flex items-start gap-2"><i data-lucide="wallet" class="w-4 h-4 text-blue-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">Fintech integration</strong> — Sadad, Mada, STC Pay for seamless payments</li>
+            </ul>
+          </div>
+        </div>
+        <div class="space-y-5">
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-white/40 mb-4">Key Details</h4>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Category</span>
+                <div class="flex gap-2">
+                  <span class="tag tag-purple text-[10px]">Digital Services</span>
+                  <span class="tag tag-blue text-[10px]">AI + Fintech</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Revenue Model</span>
+                <span class="revenue-badge"><i data-lucide="repeat" class="w-3.5 h-3.5"></i> SaaS sub + booking fee</span>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Model Type</span>
+                <span class="tag tag-purple text-[10px]">SaaS + Marketplace</span>
+              </div>
+              <div class="flex items-center justify-between py-2">
+                <span class="text-white/40 text-sm">Compliance</span>
+                <span class="vision-badge"><i data-lucide="badge-check" class="w-3.5 h-3.5"></i> Tourism Authority licensed</span>
+              </div>
+            </div>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-green-400 mb-4">Feature Breakdown</h4>
+            <div class="space-y-3">
+              <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03]">
+                <div class="w-8 h-8 rounded-lg bg-purple-600/20 flex items-center justify-center"><i data-lucide="calendar" class="w-4 h-4 text-purple-400"></i></div>
+                <div><p class="text-white/80 text-sm font-medium">Smart Calendar</p><p class="text-white/30 text-xs">Multi-platform sync, auto-block</p></div>
+              </div>
+              <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03]">
+                <div class="w-8 h-8 rounded-lg bg-blue-600/20 flex items-center justify-center"><i data-lucide="message-square" class="w-4 h-4 text-blue-400"></i></div>
+                <div><p class="text-white/80 text-sm font-medium">Auto Guest Chat</p><p class="text-white/30 text-xs">AI replies in Arabic & English</p></div>
+              </div>
+              <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03]">
+                <div class="w-8 h-8 rounded-lg bg-green-600/20 flex items-center justify-center"><i data-lucide="scale" class="w-4 h-4 text-green-400"></i></div>
+                <div><p class="text-white/80 text-sm font-medium">Compliance Engine</p><p class="text-white/30 text-xs">Auto-generates license docs</p></div>
+              </div>
+              <div class="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03]">
+                <div class="w-8 h-8 rounded-lg bg-amber-600/20 flex items-center justify-center"><i data-lucide="banknote" class="w-4 h-4 text-amber-400"></i></div>
+                <div><p class="text-white/80 text-sm font-medium">Saudi Payments</p><p class="text-white/30 text-xs">Mada, Sadad, STC Pay</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SLIDE 6: IDEA 5 — TOURISM CREDIT & BARTER ===================== -->
+  <div class="slide" data-slide="6">
+    <div class="slide-inner min-h-screen flex flex-col justify-center">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="tag tag-green"><i data-lucide="coins" class="w-3 h-3"></i> Fintech + Blockchain</span>
+        <span class="text-white/20 text-xs font-mono">05 / 06</span>
+      </div>
+      <h2 class="font-display font-light text-4xl md:text-5xl tracking-tight mt-2">
+        Tourism Credit & <span class="gradient-text">Barter Exchange</span>
+      </h2>
+      <p class="text-white/50 mt-3 max-w-2xl text-lg">Earn credits by hosting, spend them on experiences anywhere in Saudi.</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10 grid-2">
+        <div class="space-y-5">
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-green-400 mb-3 flex items-center gap-2">
+              <i data-lucide="lightbulb" class="w-4 h-4"></i> What It Is
+            </h4>
+            <p class="text-white/70 text-sm leading-relaxed">
+              A <strong class="text-white/90">circular tourism economy</strong> where hosts earn credits for every experience or stay they provide. These credits can be spent on any other experience on Fandaqah — from desert camps to city food tours. Powered by blockchain for transparency and trust.
+            </p>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-amber-400 mb-3 flex items-center gap-2">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Unique Angle
+            </h4>
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-amber-500/20">
+              <p class="text-amber-300 font-medium text-sm">🔄 Circular tourism economy</p>
+              <p class="text-white/40 text-xs mt-1">Turns every host into a tourist and every tourist into a potential host — flywheel effect</p>
+            </div>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-purple-400 mb-3 flex items-center gap-2">
+              <i data-lucide="link" class="w-4 h-4"></i> Tech Story
+            </h4>
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-purple-500/20">
+              <p class="text-purple-300 font-medium text-sm">⛓️ Fintech + smart tourism</p>
+              <p class="text-white/40 text-xs mt-1">Blockchain-verified credit ledger, smart contracts for auto-settlement, tokenized loyalty</p>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-5">
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-white/40 mb-4">Key Details</h4>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Category</span>
+                <div class="flex gap-2">
+                  <span class="tag tag-green text-[10px]">Fintech</span>
+                  <span class="tag tag-purple text-[10px]">Blockchain</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Revenue Model</span>
+                <span class="revenue-badge"><i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Transaction fee on exchange</span>
+              </div>
+              <div class="flex items-center justify-between py-2">
+                <span class="text-white/40 text-sm">Model Type</span>
+                <span class="tag tag-green text-[10px]">Token Economy</span>
+              </div>
+            </div>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-blue-400 mb-4">How the Flywheel Works</h4>
+            <div class="space-y-4">
+              <div class="flex items-start gap-4">
+                <div class="w-8 h-8 rounded-full bg-blue-600/20 flex items-center justify-center shrink-0 mt-0.5"><span class="text-blue-400 text-sm font-bold">1</span></div>
+                <div><p class="text-white/80 text-sm font-medium">Host provides experience</p><p class="text-white/40 text-xs">Desert tour, craft class, farm stay</p></div>
+              </div>
+              <div class="ml-4 w-px h-4 bg-white/10"></div>
+              <div class="flex items-start gap-4">
+                <div class="w-8 h-8 rounded-full bg-green-600/20 flex items-center justify-center shrink-0 mt-0.5"><span class="text-green-400 text-sm font-bold">2</span></div>
+                <div><p class="text-white/80 text-sm font-medium">Credits earned automatically</p><p class="text-white/40 text-xs">Blockchain-verified, instant settlement</p></div>
+              </div>
+              <div class="ml-4 w-px h-4 bg-white/10"></div>
+              <div class="flex items-start gap-4">
+                <div class="w-8 h-8 rounded-full bg-purple-600/20 flex items-center justify-center shrink-0 mt-0.5"><span class="text-purple-400 text-sm font-bold">3</span></div>
+                <div><p class="text-white/80 text-sm font-medium">Spend credits on other experiences</p><p class="text-white/40 text-xs">Any listing on Fandaqah platform-wide</p></div>
+              </div>
+              <div class="ml-4 w-px h-4 bg-white/10"></div>
+              <div class="flex items-start gap-4">
+                <div class="w-8 h-8 rounded-full bg-amber-600/20 flex items-center justify-center shrink-0 mt-0.5"><span class="text-amber-400 text-sm font-bold">4</span></div>
+                <div><p class="text-white/80 text-sm font-medium">Fandaqah earns transaction fee</p><p class="text-white/40 text-xs">Sustainable revenue from every exchange</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SLIDE 7: IDEA 6 — AR HERITAGE TRAILS ===================== -->
+  <div class="slide" data-slide="7">
+    <div class="slide-inner min-h-screen flex flex-col justify-center">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="tag tag-blue"><i data-lucide="eye" class="w-3 h-3"></i> AR + AI</span>
+        <span class="text-white/20 text-xs font-mono">06 / 06</span>
+      </div>
+      <h2 class="font-display font-light text-4xl md:text-5xl tracking-tight mt-2">
+        AR-Guided Heritage <span class="gradient-text">Trails</span>
+      </h2>
+      <p class="text-white/50 mt-3 max-w-2xl text-lg">Community-built augmented reality tours of Saudi historical sites.</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10 grid-2">
+        <div class="space-y-5">
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-blue-400 mb-3 flex items-center gap-2">
+              <i data-lucide="lightbulb" class="w-4 h-4"></i> What It Is
+            </h4>
+            <p class="text-white/70 text-sm leading-relaxed">
+              A content marketplace where <strong class="text-white/90">locals, historians, and creators upload AR layers</strong> for historical sites across Saudi Arabia. Tourists walk through Diriyah, Al-Ula, or Jeddah's old town and see <strong class="text-white/90">historical reconstructions, stories, and annotations</strong> overlaid on the real world via their phone camera.
+            </p>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-green-400 mb-3 flex items-center gap-2">
+              <i data-lucide="upload" class="w-4 h-4"></i> Content Engine
+            </h4>
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-green-500/20">
+              <p class="text-green-300 font-medium text-sm">👥 Community uploads AR layers</p>
+              <p class="text-white/40 text-xs mt-1">Historians, students, local elders — anyone can create and monetize AR content for their city's heritage sites</p>
+            </div>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-amber-400 mb-3 flex items-center gap-2">
+              <i data-lucide="maximize" class="w-4 h-4"></i> Scales To
+            </h4>
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-amber-500/20">
+              <p class="text-amber-300 font-medium text-sm">🌍 Every city in the program</p>
+              <p class="text-white/40 text-xs mt-1">From Diriyah to Abha, from Hail to Najran — unlimited content expansion</p>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-5">
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-white/40 mb-4">Key Details</h4>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Category</span>
+                <div class="flex gap-2">
+                  <span class="tag tag-blue text-[10px]">Smart Guidance</span>
+                  <span class="tag tag-amber text-[10px]">Historical</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Revenue Model</span>
+                <span class="revenue-badge"><i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Tour purchase + rev-share</span>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-white/5">
+                <span class="text-white/40 text-sm">Key Tech</span>
+                <div class="flex gap-2">
+                  <span class="tag tag-blue text-[10px]">AR</span>
+                  <span class="tag tag-purple text-[10px]">AI</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between py-2">
+                <span class="text-white/40 text-sm">Model Type</span>
+                <span class="tag tag-amber text-[10px]">Content Marketplace</span>
+              </div>
+            </div>
+          </div>
+          <div class="idea-card">
+            <h4 class="font-display text-sm uppercase tracking-widest text-purple-400 mb-3 flex items-center gap-2">
+              <i data-lucide="cpu" class="w-4 h-4"></i> Tech Angle
+            </h4>
+            <ul class="space-y-2 text-white/70 text-sm">
+              <li class="flex items-start gap-2"><i data-lucide="scan" class="w-4 h-4 text-purple-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">ARKit/ARCore</strong> — precise geolocation overlays</li>
+              <li class="flex items-start gap-2"><i data-lucide="brain" class="w-4 h-4 text-purple-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">AI narration</strong> — auto-generates stories in visitor's language</li>
+              <li class="flex items-start gap-2"><i data-lucide="users" class="w-4 h-4 text-purple-400 mt-0.5 shrink-0"></i> <strong class="text-white/90">Creator tools</strong> — no-code AR layer builder for community</li>
+            </ul>
+          </div>
+          <div class="idea-card" style="border-color: rgba(59,130,246,0.3); background: linear-gradient(135deg, rgba(59,130,246,0.05), rgba(168,85,247,0.05));">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-blue-600/20 flex items-center justify-center">
+                <i data-lucide="sparkles" class="w-5 h-5 text-blue-400"></i>
+              </div>
+              <div>
+                <p class="text-white/90 text-sm font-medium">Preserves Saudi heritage digitally</p>
+                <p class="text-white/40 text-xs">Aligns with Vision 2030 cultural preservation goals</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SLIDE 8: SUMMARY ===================== -->
+  <div class="slide" data-slide="8">
+    <div class="slide-inner min-h-screen flex flex-col justify-center">
+      <div class="text-center mb-12">
+        <span class="tag tag-blue mb-4">Summary</span>
+        <h2 class="font-display font-light text-4xl md:text-5xl tracking-tight mt-3">
+          All 6 Concepts <span class="gradient-text">Compared</span>
+        </h2>
+        <p class="text-white/50 mt-3 max-w-lg mx-auto">Quick comparison to help you choose the right idea for your hackathon pitch.</p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-white/10">
+              <th class="text-left py-4 px-3 font-display font-medium text-white/60 uppercase tracking-widest text-xs">Idea</th>
+              <th class="text-left py-4 px-3 font-display font-medium text-white/60 uppercase tracking-widest text-xs">Revenue</th>
+              <th class="text-left py-4 px-3 font-display font-medium text-white/60 uppercase tracking-widest text-xs">Tech</th>
+              <th class="text-left py-4 px-3 font-display font-medium text-white/60 uppercase tracking-widest text-xs">Vision 2030</th>
+              <th class="text-center py-4 px-3 font-display font-medium text-white/60 uppercase tracking-widest text-xs">Fit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
+              <td class="py-4 px-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                  <span class="text-white/90 font-medium">Local Experience Exchange</span>
+                  <span class="text-[9px] font-bold uppercase tracking-widest text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full">Top</span>
+                </div>
+              </td>
+              <td class="py-4 px-3 text-white/60">Commission/booking</td>
+              <td class="py-4 px-3"><span class="tag tag-purple text-[10px]">AI Matching</span></td>
+              <td class="py-4 px-3 text-white/60">Cultural tourism</td>
+              <td class="py-4 px-3 text-center"><span class="text-green-400 text-lg">★★★</span></td>
+            </tr>
+            <tr class="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
+              <td class="py-4 px-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                  <span class="text-white/90 font-medium">Gear & Caravan Sharing</span>
+                </div>
+              </td>
+              <td class="py-4 px-3 text-white/60">Rental + insurance</td>
+              <td class="py-4 px-3"><span class="tag tag-green text-[10px]">Verification</span></td>
+              <td class="py-4 px-3 text-white/60">Adventure tourism</td>
+              <td class="py-4 px-3 text-center"><span class="text-green-400 text-lg">★★★</span></td>
+            </tr>
+            <tr class="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
+              <td class="py-4 px-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                  <span class="text-white/90 font-medium">Farm & Village Stay</span>
+                </div>
+              </td>
+              <td class="py-4 px-3 text-white/60">Booking + subscription</td>
+              <td class="py-4 px-3"><span class="tag tag-amber text-[10px]">Digital Marketing</span></td>
+              <td class="py-4 px-3 text-white/60">Rural strategy</td>
+              <td class="py-4 px-3 text-center"><span class="text-green-400 text-lg">★★☆</span></td>
+            </tr>
+            <tr class="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
+              <td class="py-4 px-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                  <span class="text-white/90 font-medium">Smart Co-Host Platform</span>
+                </div>
+              </td>
+              <td class="py-4 px-3 text-white/60">SaaS + booking fee</td>
+              <td class="py-4 px-3"><span class="tag tag-purple text-[10px]">AI + Fintech</span></td>
+              <td class="py-4 px-3 text-white/60">Licensed tourism</td>
+              <td class="py-4 px-3 text-center"><span class="text-green-400 text-lg">★★☆</span></td>
+            </tr>
+            <tr class="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
+              <td class="py-4 px-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                  <span class="text-white/90 font-medium">Tourism Credit & Barter</span>
+                </div>
+              </td>
+              <td class="py-4 px-3 text-white/60">Transaction fee</td>
+              <td class="py-4 px-3"><span class="tag tag-green text-[10px]">Blockchain</span></td>
+              <td class="py-4 px-3 text-white/60">Circular economy</td>
+              <td class="py-4 px-3 text-center"><span class="text-green-400 text-lg">★★☆</span></td>
+            </tr>
+            <tr class="hover:bg-white/[0.02] transition-colors">
+              <td class="py-4 px-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                  <span class="text-white/90 font-medium">AR Heritage Trails</span>
+                </div>
+              </td>
+              <td class="py-4 px-3 text-white/60">Purchase + rev-share</td>
+              <td class="py-4 px-3"><span class="tag tag-blue text-[10px]">AR + AI</span></td>
+              <td class="py-4 px-3 text-white/60">Heritage preservation</td>
+              <td class="py-4 px-3 text-center"><span class="text-green-400 text-lg">★★☆</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-12 text-center">
+        <div class="inline-flex flex-col items-center gap-4 p-8 rounded-2xl border border-white/10 bg-white/[0.02]">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600/20 to-purple-600/20 flex items-center justify-center border border-blue-500/20" style="animation: pulse-glow 3s infinite;">
+            <i data-lucide="rocket" class="w-8 h-8 text-blue-400"></i>
+          </div>
+          <h3 class="font-display text-xl font-medium">Ready to build?</h3>
+          <p class="text-white/40 text-sm max-w-sm">These 6 ideas are designed to be modular — mix and match features across concepts for a stronger hackathon pitch.</p>
+          <button onclick="goToSlide(0)" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-blue-600 text-white font-medium text-sm hover:bg-blue-500 transition-all hover:scale-105 shadow-lg shadow-blue-600/30">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Restart Presentation
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 px-6 py-3 rounded-full border border-white/10 bg-black/70 backdrop-blur-xl">
+  <button id="prevBtn" onclick="prevSlide()" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/10 transition-all disabled:opacity-30" disabled>
+    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+  </button>
+  <div id="navDots" class="flex items-center gap-2"></div>
+  <button id="nextBtn" onclick="nextSlide()" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/10 transition-all">
+    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+  </button>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  const totalSlides = 9; // 0-8
+  let currentSlide = 0;
+
+  function createDots() {
+    const container = document.getElementById('navDots');
+    container.innerHTML = '';
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'nav-dot' + (i === currentSlide ? ' active' : '');
+      dot.onclick = () => goToSlide(i);
+      container.appendChild(dot);
+    }
+  }
+
+  function updateUI() {
+    document.getElementById('slideCounter').textContent = String(currentSlide + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
+    document.getElementById('progressBar').style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+    document.getElementById('prevBtn').disabled = currentSlide === 0;
+    document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+    createDots();
+  }
+
+  function goToSlide(n) {
+    if (n < 0 || n >= totalSlides || n === currentSlide) return;
+    const slides = document.querySelectorAll('.slide');
+    const direction = n > currentSlide ? 1 : -1;
+    
+    slides[currentSlide].classList.remove('active');
+    slides[currentSlide].classList.add(direction > 0 ? 'exit-left' : '');
+    
+    currentSlide = n;
+    
+    slides[currentSlide].classList.remove('exit-left');
+    slides[currentSlide].classList.add('active');
+    
+    // Reset scroll
+    slides[currentSlide].scrollTop = 0;
+    
+    // Clean up previous slides
+    setTimeout(() => {
+      slides.forEach((s, i) => {
+        if (i !== currentSlide) {
+          s.classList.remove('active', 'exit-left');
+        }
+      });
+    }, 600);
+    
+    updateUI();
+  }
+
+  function nextSlide() { goToSlide(currentSlide + 1); }
+  function prevSlide() { goToSlide(currentSlide - 1); }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
+    if (e.key === 'End') { e.preventDefault(); goToSlide(totalSlides - 1); }
+  });
+
+  // Touch swipe
+  let touchStartX = 0;
+  let touchEndX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+  document.addEventListener('touchend', e => {
+    touchEndX = e.changedTouches[0].screenX;
+    const diff = touchStartX - touchEndX;
+    if (Math.abs(diff) > 60) {
+      if (diff > 0) nextSlide();
+      else prevSlide();
+    }
+  });
+
+  createDots();
+  updateUI();
+</script>
+
+</body>
+</html>
